@@ -147,7 +147,7 @@ bool lidar_state_judgment()
 }
 
 	node_info  local_buf[128];
-	size_t     count = 128;
+	size_t     pointcount = 128;
 	node_info  local_scan[1000];
 	size_t     scan_count = 0;
 	int32_t   ans = RESULT_FAIL;
@@ -159,8 +159,8 @@ int read_once()
 		bool state_jugde = lidar_state_judgment();
 		if(state_jugde)
 		{
-			count = 128;
-			ans = node_lidar.lidar_data_processing.waitScanData(local_buf, count);
+			pointcount = 128;
+			ans = node_lidar.lidar_data_processing.waitScanData(local_buf, pointcount);
 			if(!IS_OK(ans))
 			{
 				if(millis()-node_lidar.lidar_time.system_start_time > 3000 )
@@ -180,7 +180,7 @@ int read_once()
 				node_lidar.lidar_status.lidar_restart_try = false;
 				node_lidar.lidar_time.system_start_time = millis();
 			}
-			for (size_t pos = 0; pos < count; ++pos)
+			for (size_t pos = 0; pos < pointcount; ++pos)
 			{
 				if (local_buf[pos].sync_flag & LIDAR_RESP_MEASUREMENT_SYNCBIT)
 				{
@@ -244,9 +244,9 @@ int read_once()
 /*Processing the latest radar data*/
 void send_lidar_data(LaserScan &outscan)
 {
-	size_t count = node_lidar.scan_node_count;
+	size_t pointcount = node_lidar.scan_node_count;
 
-	if(count < MAX_SCAN_NODES && count > 0)
+	if(pointcount < MAX_SCAN_NODES && pointcount > 0)
 	{	
 		//node_lidar.lidar_time.tim_scan_end = getTime();
 		uint64_t scan_time = (node_lidar.lidar_time.scan_end_time - node_lidar.lidar_time.scan_start_time);
@@ -256,13 +256,13 @@ void send_lidar_data(LaserScan &outscan)
 		node_lidar.lidar_block.lidar_zero_count = 0;
 
 
-		outscan.config.angle_increment = (2.0*M_PI/count);
+		outscan.config.angle_increment = (2.0*M_PI/pointcount);
 		outscan.config.min_angle = 0;
 		outscan.config.max_angle = 2*M_PI;
 		outscan.config.min_range = 0.10;
 		outscan.config.max_range = 10.0; //10m
 		outscan.config.scan_time =  static_cast<float>(scan_time * 1.0 / 1e9);
-    outscan.config.time_increment = outscan.config.scan_time / (double)(count - 1);
+    outscan.config.time_increment = outscan.config.scan_time / (double)(pointcount - 1);
 		outscan.stamp = node_lidar.lidar_time.scan_start_time;
 		//std::cout << "scantime:" << outscan.config.scan_time << "stamp:" << outscan.stamp << std::endl;
 		//scan_msg->header.frame_id = node_lidar.lidar_general_info.frame_id;
@@ -274,7 +274,7 @@ void send_lidar_data(LaserScan &outscan)
 			float range = 0;
 			float angle = 0.0;
 			uint16_t intensity = 0;
-			for (int i = 0; i < count; i++)
+			for (int i = 0; i < pointcount; i++)
 			{
 				LaserPoint point;
 				LaserPoint point_check;
@@ -324,7 +324,7 @@ void send_lidar_data(LaserScan &outscan)
 				//lidar_calibration(outscan);
 			}
 
-			node_lidar.optimize_lidar.lidar_blocked_judge(count);
+			node_lidar.optimize_lidar.lidar_blocked_judge(pointcount);
 
 
 			if (node_lidar.lidar_status.FilterEnable)
