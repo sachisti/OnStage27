@@ -188,7 +188,6 @@ class Loblucik_velky_vzad : public Prikaz
 class Stoj : public Prikaz
 {
   public:
-  int speed;
   Stoj(unsigned long cas) : Prikaz(cas)
     {
       //sem nic
@@ -199,7 +198,6 @@ class Stoj : public Prikaz
 class Odpoj : public Prikaz
 {
   public:
-  int speed;
   Odpoj(unsigned long cas) : Prikaz(cas)
     {
       //som prazdny
@@ -210,12 +208,22 @@ class Odpoj : public Prikaz
 class Zastav : public Prikaz
 {
   public:
-  int speed;
   Zastav(unsigned long cas) : Prikaz(cas)
     {
       //nejestvujem :)
     }
   void virtual vykonaj() { zastav(); }
+};
+
+class Ruka : public Prikaz
+{
+  public:
+  int pozicie
+  Ruka(unsigned long cas, int poz) : Prikaz(cas)
+    {
+      pozicie = poz;
+    }
+  void virtual vykonaj() { ruka(); }
 };
 
 Prikaz *kroky[MAX_POCET_KROKOV]=
