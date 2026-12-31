@@ -1,12 +1,15 @@
+#include "rumbalib.h"
+#include "casovac.h"
+#include "prijimac.h"
+
 void setup() {
   // put your setup code here, to run once:
-#include "rumbalib.h"
+setup_rumba();
+Serial.begin(115200);
+setup_danceplan();
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  void mpoblucikvp(int speed);
-  void vpoblucikvz(int speed);
-  void vpred(int speed);
-  void zastav();                                                                                                                                   
+loop_danceplan();                                                                                                         
 }
